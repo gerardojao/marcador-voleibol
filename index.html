@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#0b1220">
+
+    <title>Marcador de Voleibol</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            color: #f8fafc;
+            font-family: system-ui, sans-serif;
+        }
+
+        main {
+            max-width: 680px;
+            margin: auto;
+            padding: 20px 14px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 23px;
+            margin: 0;
+        }
+
+        small {
+            color: #aab8cc;
+        }
+
+        #status {
+            text-align: center;
+            padding: 18px 0;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+
+        .teams {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .team {
+            background: #172438;
+            border-radius: 20px;
+            padding: 14px;
+            text-align: center;
+            border-top: 5px solid #38bdf8;
+        }
+
+        .team + .team {
+            border-color: #fb923c;
+        }
+
+        input {
+            width: 100%;
+            background: #0b1220;
+            color: white;
+            border: 1px solid #526179;
+            border-radius: 9px;
+            padding: 12px 5px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .sets {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 5px;
+        }
+
+        .points {
+            font-size: clamp(64px, 18vw, 116px);
+            font-weight: 850;
+            line-height: 1.15;
+            letter-spacing: -5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            border: 0;
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            color: white;
+            background: #334155;
+            touch-action: manipulation;
+        }
+
+        .plus {
+            width: 100%;
+            font-size: 30px;
+            background: #0369a1;
+            margin: 10px 0 8px;
+            min-height: 75px;
+        }
+
+        .team + .team .plus {
+            background: #c2410c;
+        }
+
+        .minus {
+            width: 100%;
+        }
+
+        button:disabled {
+            opacity: .35;
+        }
+
+        footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        footer button {
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        td, th {
+            padding: 10px;
+            border-bottom: 1px solid #334155;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 26px;
+        }
+
+        #winner {
+            display: none;
+            background: #14532d;
+            border-radius: 14px;
+            text-align: center;
+            padding: 16px;
+            margin-top: 16px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #winner.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <header>
+        <h1>🏐 Voleibol</h1>
+        <small>Al mejor de 5</small>
+    </header>
+
+    <div id="status"></div>
+
+    <div class="teams">
+
+        <!-- EQUIPO LOCAL -->
+        <section class="team">
+
+            <input
+                id="name0"
+                value="Local"
+                aria-label="Nombre equipo local"
+                maxlength="40"
+                oninput="renameTeam(0, this.value)"
+            >
+
+            <div style="margin-top: 14px">
+                <small>SETS GANADOS</small>
+                <div class="sets" id="sets0">0</div>
+            </div>
+
+            <small>PUNTOS</small>
+
+            <div class="points" id="points0">0</div>
+
+            <button
+                class="plus"
+                id="add0"
+                onclick="changePoint(0, 1)"
+            >
+                +1
+            </button>
+
+            <button
+                class="minus"
+                id="sub0"
+                onclick="changePoint(0, -1)"
+            >
+                −1
+            </button>
+
+        </section>
+
+        <!-- EQUIPO VISITANTE -->
+        <section class="team">
+
+            <input
+                id="name1"
+                value="Visitante"
+                aria-label="Nombre equipo visitante"
+                maxlength="40"
+                oninput="renameTeam(1, this.value)"
+            >
+
+            <div style="margin-top: 14px">
+                <small>SETS GANADOS</small>
+                <div class="sets" id="sets1">0</div>
+            </div>
+
+            <small>PUNTOS</small>
+
+            <div class="points" id="points1">0</div>
+
+            <button
+                class="plus"
+                id="add1"
+                onclick="changePoint(1, 1)"
+            >
+                +1
+            </button>
+
+            <button
+                class="minus"
+                id="sub1"
+                onclick="changePoint(1, -1)"
+            >
+                −1
+            </button>
+
+        </section>
+
+    </div>
+
+    <div id="winner" role="status"></div>
+
+    <footer>
+
+        <button id="undo" onclick="undoPoint()">
+            ↶ Deshacer
+        </button>
+
+        <button onclick="resetMatch()">
+            Reiniciar partido
+        </button>
+
+    </footer>
+
+    <h2>Historial de sets</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Set</th>
+                <th id="teamHeader0">Local</th>
+                <th id="teamHeader1">Visitante</th>
+            </tr>
+        </thead>
+
+        <tbody id="history"></tbody>
+    </table>
+
+    <p>
+        <small>
+            Sets a 25 puntos · Quinto set a 15 puntos ·
+            Ventaja mínima de 2 puntos.
+        </small>
+    </p>
+
+</main>
+
+<script>
+
+    const STORAGE_KEY = 'volleyball-score-v1';
+
+    // Estado inicial del partido
+    function initialState() {
+        return {
+            names: ['Local', 'Visitante'],
+            points: [0, 0],
+            sets: [0, 0],
+            history: [],
+            undoHistory: []
+        };
+    }
+
+    let state = initialState();
+
+    // Recuperar partido guardado
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+        );
+
+        if (saved && saved.points && saved.undoHistory) {
+            state = saved;
+        }
+    } catch (error) {
+        console.warn('No se pudo recuperar el partido.');
+    }
+
+    const $ = id => document.getElementById(id);
+
+    // Guardar estado en el dispositivo
+    function saveMatch() {
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(state)
+            );
+        } catch (error) {
+            console.warn('No se pudo guardar el partido.');
+        }
+    }
+
+    // Comprobar si algún equipo ganó tres sets
+    function matchFinished() {
+        return state.sets.includes(3);
+    }
+
+    // Determinar número de set actual
+    function currentSet() {
+        return state.history.length + 1;
+    }
+
+    // Puntos necesarios para ganar
+    function targetPoints() {
+        return currentSet() === 5 ? 15 : 25;
+    }
+
+    // Guardar estado anterior para poder deshacer
+    function saveSnapshot() {
+        state.undoHistory.push(
+            JSON.stringify({
+                points: state.points,
+                sets: state.sets,
+                history: state.history
+            })
+        );
+    }
+
+    // Sumar o restar puntos
+    function changePoint(team, amount) {
+
+        if (matchFinished()) {
+            return;
+        }
+
+        if (state.points[team] + amount < 0) {
+            return;
+        }
+
+        saveSnapshot();
+
+        state.points[team] += amount;
+
+        const opponent = team === 0 ? 1 : 0;
+
+        const hasWonSet =
+            state.points[team] >= targetPoints() &&
+            state.points[team] - state.points[opponent] >= 2;
+
+        if (hasWonSet) {
+
+            state.sets[team]++;
+
+            state.history.push([...state.points]);
+
+            if (!matchFinished()) {
+                state.points = [0, 0];
+            }
+        }
+
+        render();
+    }
+
+    // Deshacer la última anotación
+    function undoPoint() {
+
+        if (state.undoHistory.length === 0) {
+            return;
+        }
+
+        const previous = JSON.parse(
+            state.undoHistory.pop()
+        );
+
+        Object.assign(state, previous);
+
+        render();
+    }
+
+    // Cambiar nombre del equipo
+    function renameTeam(team, name) {
+
+        state.names[team] = name;
+
+        updateNames();
+
+        saveMatch();
+    }
+
+    // Reiniciar partido conservando nombres
+    function resetMatch() {
+
+        const confirmed = confirm(
+            '¿Quieres reiniciar el partido?'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        const names = [...state.names];
+
+        state = initialState();
+
+        state.names = names;
+
+        render();
+    }
+
+    function getTeamName(team) {
+
+        return state.names[team].trim() ||
+            (team === 0 ? 'Local' : 'Visitante');
+    }
+
+    // Actualizar nombres y ganador
+    function updateNames() {
+
+        $('teamHeader0').textContent = getTeamName(0);
+        $('teamHeader1').textContent = getTeamName(1);
+
+        if (matchFinished()) {
+
+            const winnerIndex = state.sets.indexOf(3);
+
+            $('winner').textContent =
+                '🏆 Ganador: ' +
+                getTeamName(winnerIndex) +
+                ' | ' +
+                state.sets.join(' - ');
+        }
+    }
+
+    // Actualizar historial de sets
+    function renderHistory() {
+
+        if (state.history.length === 0) {
+
+            $('history').innerHTML = `
+                <tr>
+                    <td colspan="3">
+                        Sin sets finalizados
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        $('history').innerHTML = state.history.map(
+            (points, index) => {
+
+                const local = points[0] > points[1]
+                    ? '<strong>' + points[0] + '</strong>'
+                    : points[0];
+
+                const visitor = points[1] > points[0]
+                    ? '<strong>' + points[1] + '</strong>'
+                    : points[1];
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${local}</td>
+                        <td>${visitor}</td>
+                    </tr>
+                `;
+            }
+        ).join('');
+    }
+
+    // Actualizar interfaz
+    function render() {
+
+        const finished = matchFinished();
+
+        $('status').textContent = finished
+            ? 'PARTIDO FINALIZADO'
+            : `SET ${currentSet()} · A ${targetPoints()} PUNTOS`;
+
+        for (let team = 0; team < 2; team++) {
+
+            $('name' + team).value = state.names[team];
+
+            $('points' + team).textContent =
+                state.points[team];
+
+            $('sets' + team).textContent =
+                state.sets[team];
+
+            $('add' + team).disabled = finished;
+
+            $('sub' + team).disabled =
+                finished || state.points[team] === 0;
+        }
+
+        $('winner').className = finished ? 'show' : '';
+
+        $('undo').disabled =
+            state.undoHistory.length === 0;
+
+        updateNames();
+
+        renderHistory();
+
+        saveMatch();
+    }
+
+    render();
+
+</script>
+
+</body>
+</html>
