@@ -18,15 +18,42 @@
 
         body {
             margin: 0;
+            width: 100%;
+            min-height: 100vh;
             background: #0b1220;
             color: #f8fafc;
             font-family: system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                linear-gradient(rgba(7, 13, 26, .58), rgba(7, 13, 26, .72)),
+                url("./andromeda.jpeg") center / 220px auto repeat;
+            opacity: .9;
+            filter: blur(.7px);
+            transform: scale(1.01);
+            pointer-events: none;
         }
 
         main {
+            position: relative;
+            z-index: 1;
+            width: 100%;
             max-width: 680px;
             margin: auto;
             padding: 20px 14px;
+        }
+
+        @media (max-width: 680px) {
+            main {
+                max-width: none;
+                padding: 16px 10px;
+            }
         }
 
         header {
@@ -58,11 +85,12 @@
         }
 
         .team {
-            background: #172438;
+            background: rgba(23, 36, 56, .93);
             border-radius: 20px;
             padding: 14px;
             text-align: center;
             border-top: 5px solid #38bdf8;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, .28);
         }
 
         .team + .team {
@@ -71,7 +99,7 @@
 
         input {
             width: 100%;
-            background: #0b1220;
+            background: rgba(11, 18, 32, .9);
             color: white;
             border: 1px solid #526179;
             border-radius: 9px;
@@ -187,7 +215,7 @@
 <main>
 
     <header>
-        <h1>🏐 Voleibol</h1>
+        <h1>🏐 Catarroja-Andromeda</h1>
         <small>Al mejor de 5</small>
     </header>
 
@@ -200,7 +228,7 @@
 
             <input
                 id="name0"
-                value="Local"
+                value="Andromeda"
                 aria-label="Nombre equipo local"
                 maxlength="40"
                 oninput="renameTeam(0, this.value)"
@@ -321,7 +349,7 @@
     // Estado inicial del partido
     function initialState() {
         return {
-            names: ['Local', 'Visitante'],
+            names: ['Andromeda', 'Visitante'],
             points: [0, 0],
             sets: [0, 0],
             history: [],
